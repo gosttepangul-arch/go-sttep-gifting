@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🎁 GO STTEP Gift Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    /* --- Base Setup --- */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, #a8edea, #fed6e3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* --- Glassmorphism Container --- */
+    .container {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(10px);
+      padding: 35px 25px;
+      max-width: 440px;
+      width: 90%;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.4);
+      animation: fadeIn 1.2s ease;
+    }
+
+  img.logo {
+  width: 220px; /* bigger logo */
+  display: block;
+  margin: 0 auto 20px auto; /* center horizontally */
+  animation: float 3s ease-in-out infinite;
+}
+
+    h2 {
+      margin-top: 5px;
+      font-size: 24px;
+      color: #222;
+      letter-spacing: 0.5px;
+    }
+
+    /* --- Inputs --- */
+    input[type="text"], input[type="tel"], input[type="number"] {
+      padding: 12px;
+      width: 90%;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      background: rgba(255,255,255,0.85);
+      transition: all 0.2s ease;
+    }
+
+    input:focus {
+      background: #fff;
+      border: 2px solid #4CAF50;
+    }
+
+    /* --- Button --- */
+    button {
+      padding: 12px 30px;
+      background: linear-gradient(135deg, #4CAF50, #3cb371);
+      color: white;
+      border: none;
+      font-size: 17px;
+      cursor: pointer;
+      border-radius: 8px;
+      margin-top: 15px;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #43a047, #2e8b57);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    /* --- Gift Display --- */
+    .gift {
+      margin-top: 25px;
+      font-size: 20px;
+      color: #333;
+      font-weight: bold;
+      animation: fadeIn 0.8s ease;
+    }
+
+.gift img {
+  display: block;
+  margin: 25px auto 10px auto;
+  width: 220px;
+  height: auto;
+  border-radius: 12px;
+  border: 3px solid rgba(76, 175, 80, 0.5);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+  animation: bounceIn 1s ease;
+}
+    .thankyou {
+      font-size: 16px;
+      color: #28a745;
+      margin-top: 15px;
+      font-weight: 600;
+      display: none;
+      animation: fadeIn 1s ease;
+    }
+
+    /* --- Animations --- */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      60% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 480px) {
+      h2 { font-size: 20px; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Company Logo -->
+    <img src="LOGO.png" alt="GO STTEP Logo" class="logo">
+    
+    <h2>🎉 Claim Your Free Gift!</h2>
+
+    <!-- Gift Form -->
+    <form id="giftForm">
+      <input type="text" id="name" placeholder="Enter your name" required><br>
+
+      <input 
+        type="tel" 
+        id="phone" 
+        placeholder="Enter your 10-digit phone number" 
+        required 
+        pattern="[0-9]{10}" 
+        maxlength="10"
+        title="Please enter a valid 10-digit number"
+      ><br>
+
+      <input type="number" id="amount" placeholder="Enter your purchase amount (₹)" required><br>
+
+      <button type="submit">Get My Gift</button>
+    </form>
+
+    <!-- Gift Display -->
+    <div class="gift" id="giftDisplay" style="display:none;">
+      <p id="giftText"></p>
+      <img id="giftImage" alt="Gift Image" style="display:none;">
+      <div class="thankyou" id="thankYouText">✅ Thank you! Your gift has been saved successfully.</div>
+    </div>
+  </div>
+
+  <script>
+    // Gift list with local images
+   const gifts = [
+  { name: "Electric Water Kettle", image: "images/kettle.png" },
+  { name: "Cup Set", image: "images/cups.png" },
+  { name: "Carpet!", image: "images/carpet.png" },
+  { name: "Duffle Bag", image: "images/bag.png" }
+];
+
+
+    const SHEETDB_URL = "https://sheetdb.io/api/v1/mar7s4be5y8lk";
+
+    // Weighted random selection logic
+    function selectGift(amount) {
+      let weightedGifts = [];
+
+      if (amount < 3000) {
+        // Mostly Cup Set & Kettle — Carpet rare
+        weightedGifts = [
+          ...Array(5).fill(gifts[1]), // Cup Set
+          ...Array(4).fill(gifts[0]), // Kettle
+          gifts[2]                    // Carpet! (rare)
+        ];
+      } else if (amount < 5000) {
+        // Moderate chance for Carpet
+        weightedGifts = [
+          ...Array(3).fill(gifts[1]),
+          ...Array(3).fill(gifts[0]),
+          gifts[2]
+        ];
+      } else {
+        // High value: Carpet + Bag possible
+        weightedGifts = [
+          ...Array(3).fill(gifts[0]),
+          ...Array(2).fill(gifts[1]),
+          gifts[2],
+          gifts[3]
+        ];
+      }
+
+      return weightedGifts[Math.floor(Math.random() * weightedGifts.length)];
+    }
+
+    // Form Submission Handler
+    document.getElementById('giftForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const amount = parseFloat(document.getElementById('amount').value.trim());
+
+      // Validate 10-digit phone number
+      const phonePattern = /^[0-9]{10}$/;
+      if (!name || !phonePattern.test(phone) || isNaN(amount)) {
+        alert("⚠️ Please enter a valid 10-digit phone number and all required details!");
+        return;
+      }
+
+      // Select gift
+      const selectedGift = selectGift(amount);
+
+      // Display result
+      document.getElementById('giftText').innerText = `${name}, your gift is: 🎁 ${selectedGift.name}`;
+      document.getElementById('giftImage').src = selectedGift.image;
+      document.getElementById('giftImage').style.display = "block";
+      document.getElementById('giftDisplay').style.display = "block";
+      document.getElementById('giftForm').style.display = "none";
+
+      // Save to SheetDB
+      fetch(SHEETDB_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          data: [{
+            Timestamp: new Date().toLocaleString(),
+            Name: name,
+            Phone: phone,
+            Amount: amount,
+            Gift: selectedGift.name
+          }]
+        })
+      })
+      .then(res => res.json())
+      .then(() => {
+        document.getElementById('thankYouText').style.display = "block";
+      })
+      .catch(err => {
+        console.error("❌ Error saving:", err);
+        alert("Something went wrong! Please try again.");
+      });
+    });
+  </script>
+</body>
+</html>
